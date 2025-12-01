@@ -1,27 +1,41 @@
 import React from "react";
 import { useCart } from "../contexts/CartContext";
+import { useAuth } from "../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { createVenta } from "../services/saleService";
 
 export default function Carrito() {
   const { cart, removeFromCart, total, clearCart } = useCart();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
-  const handlePagar = () => {
-    if (cart.length === 0) {
-      alert("Tu carrito está vacío. Agrega productos antes de pagar.");
+  const handlePagar = async () => {
+    if (cart.length === 0) return alert("Tu carrito está vacío.");
+    
+    if (!user) {
+      alert("Debes iniciar sesión para finalizar la compra.");
+      navigate("/login");
       return;
     }
 
-    // Confirmación de compra
-    const confirmar = window.confirm(
-      `¿Deseas realizar el pago de $${total()} por ${cart.length} producto(s)?`
-    );
+    const confirmar = window.confirm(`¿Confirmar pago de $${total()}?`);
+    if (!confirmar) return;
 
-    if (confirmar) {
-      alert("✅ Compra realizada con éxito. ¡Gracias por tu compra!");
+    try {
+      // Datos para el Microservicio de Ventas (8082)
+      const ventaData = {
+        cliente: user.nombre, 
+        total: total()
+      };
+
+      const respuesta = await createVenta(ventaData);
+      
+      alert(`✅ ¡Pago Exitoso!\nID de transacción: ${respuesta.id}\nFecha: ${respuesta.fecha}`);
       clearCart();
       navigate("/pagos", { state: { desdeCarrito: true } });
 
+    } catch (error) {
+      alert("❌ Error en el pago: " + error.message);
     }
   };
 
@@ -29,11 +43,8 @@ export default function Carrito() {
     return (
       <div className="container my-5 text-center">
         <h3>🛒 Tu carrito está vacío</h3>
-        <button
-          className="btn btn-primary mt-3"
-          onClick={() => navigate("/productos")}
-        >
-          Ver productos
+        <button className="btn btn-primary mt-3" onClick={() => navigate("/productos")}>
+          Ir a comprar
         </button>
       </div>
     );
@@ -47,7 +58,7 @@ export default function Carrito() {
             <tr>
               <th>Producto</th>
               <th>Precio</th>
-              <th></th>
+              <th>Acción</th>
             </tr>
           </thead>
           <tbody>
@@ -56,10 +67,7 @@ export default function Carrito() {
                 <td>{p.nombre}</td>
                 <td>${p.precio}</td>
                 <td>
-                  <button
-                    className="btn btn-danger btn-sm"
-                    onClick={() => removeFromCart(index)}
-                  >
+                  <button className="btn btn-danger btn-sm" onClick={() => removeFromCart(index)}>
                     Eliminar
                   </button>
                 </td>
@@ -69,15 +77,17 @@ export default function Carrito() {
         </table>
       </div>
 
-      <div className="d-flex justify-content-between align-items-center mt-4">
-        <h4>Total: ${total()}</h4>
-        <div>
-          <button className="btn btn-secondary me-2" onClick={clearCart}>
-            Vaciar carrito
-          </button>
-          <button className="btn btn-success" onClick={handlePagar}>
-            Pagar 💳
-          </button>
+      <div className="card p-3 mt-3 bg-light">
+        <div className="d-flex justify-content-between align-items-center">
+          <h3 className="mb-0">Total: ${total()}</h3>
+          <div>
+            <button className="btn btn-outline-secondary me-2" onClick={clearCart}>
+              Vaciar
+            </button>
+            <button className="btn btn-success btn-lg" onClick={handlePagar}>
+              Pagar Ahora 💳
+            </button>
+          </div>
         </div>
       </div>
     </div>

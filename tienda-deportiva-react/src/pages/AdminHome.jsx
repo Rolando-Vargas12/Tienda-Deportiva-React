@@ -1,115 +1,100 @@
 import React, { useState, useEffect } from 'react'
-import { baseProductos } from '../data/productos'
+import { getProductos, createProducto, deleteProducto } from '../services/ProductService'
 
 export default function AdminHome() {
   const [productos, setProductos] = useState([])
-  const [nuevoProducto, setNuevoProducto] = useState({ nombre: '', precio: '', img: '' })
+  const [nuevo, setNuevo] = useState({ codigo: '', nombre: '', precio: '', cantidad: '', img: '' })
 
-  // cargar productos desde localStorage o base por defecto
-  useEffect(() => {
-    const guardados = JSON.parse(localStorage.getItem('productos')) || []
-    setProductos(guardados.length ? guardados : baseProductos)
-  }, [])
+  useEffect(() => { cargarDatos() }, [])
 
-  // guardar productos cada vez que cambian
-  useEffect(() => {
-    localStorage.setItem('productos', JSON.stringify(productos))
-  }, [productos])
-
-  // agregar nuevo producto
-  const agregarProducto = (e) => {
-    e.preventDefault()
-    if (!nuevoProducto.nombre || !nuevoProducto.precio || !nuevoProducto.img) {
-      alert('Por favor, completa todos los campos.')
-      return
-    }
-    const nuevo = { ...nuevoProducto, id: Date.now() }
-    setProductos([...productos, nuevo])
-    setNuevoProducto({ nombre: '', precio: '', img: '' })
+  const cargarDatos = async () => {
+    try {
+      const data = await getProductos();
+      setProductos(data);
+    } catch (error) { console.error(error); }
   }
 
-  // eliminar producto
-  const eliminarProducto = (id) => {
-    if (confirm('¿Seguro que deseas eliminar este producto?')) {
-      setProductos(productos.filter(p => p.id !== id))
+  const handleGuardar = async (e) => {
+    e.preventDefault();
+    try {
+      // Convertimos a los tipos que Java espera (Double, Integer)
+      await createProducto({
+        codigo: nuevo.codigo,
+        nombre: nuevo.nombre,
+        precio: parseFloat(nuevo.precio),
+        cantidad: parseInt(nuevo.cantidad),
+        img: nuevo.img || "https://via.placeholder.com/150",
+        descripcion: "Producto agregado desde Admin"
+      });
+      
+      alert("✅ Producto creado correctamente");
+      setNuevo({ codigo: '', nombre: '', precio: '', cantidad: '', img: '' });
+      cargarDatos();
+    } catch (error) {
+      alert("❌ Error: " + error.message);
     }
   }
 
-  // editar producto (actualizar campo)
-  const editarProducto = (id, campo, valor) => {
-    const actualizados = productos.map(p =>
-      p.id === id ? { ...p, [campo]: valor } : p
-    )
-    setProductos(actualizados)
+  const handleEliminar = async (id) => {
+    if(!window.confirm("¿Seguro que deseas eliminar este producto?")) return;
+    try {
+      await deleteProducto(id);
+      cargarDatos();
+    } catch (error) {
+      alert("Error al eliminar");
+    }
   }
 
   return (
     <div className="container">
-      <h2 className="my-4 text-center">Panel de Administración</h2>
+      <h2 className="my-4 text-center">Panel de Administración (Backend Conectado)</h2>
 
-      {/* Formulario para agregar producto */}
-      <form className="card p-3 mb-4" onSubmit={agregarProducto}>
-        <h5>Agregar nuevo producto</h5>
-        <div className="row g-2">
-          <div className="col-md-4">
-            <input type="text" placeholder="Nombre" className="form-control"
-              value={nuevoProducto.nombre}
-              onChange={e => setNuevoProducto({ ...nuevoProducto, nombre: e.target.value })}
-            />
+      {/* Formulario de Creación */}
+      <div className="card p-4 mb-4 shadow-sm">
+        <h5 className="mb-3">Agregar Nuevo Producto</h5>
+        <form onSubmit={handleGuardar} className="row g-3">
+          <div className="col-md-2">
+            <input type="text" placeholder="Código (ej. P-001)" className="form-control" required
+              value={nuevo.codigo} onChange={e => setNuevo({...nuevo, codigo: e.target.value})} />
           </div>
           <div className="col-md-3">
-            <input type="number" placeholder="Precio" className="form-control"
-              value={nuevoProducto.precio}
-              onChange={e => setNuevoProducto({ ...nuevoProducto, precio: e.target.value })}
-            />
+            <input type="text" placeholder="Nombre" className="form-control" required
+              value={nuevo.nombre} onChange={e => setNuevo({...nuevo, nombre: e.target.value})} />
           </div>
-          <div className="col-md-4">
-            <input type="text" placeholder="URL Imagen (ej: /img/producto4.jpg)" className="form-control"
-              value={nuevoProducto.img}
-              onChange={e => setNuevoProducto({ ...nuevoProducto, img: e.target.value })}
-            />
+          <div className="col-md-2">
+            <input type="number" placeholder="Precio" className="form-control" required step="0.01"
+              value={nuevo.precio} onChange={e => setNuevo({...nuevo, precio: e.target.value})} />
           </div>
-          <div className="col-md-1 d-grid">
-            <button className="btn btn-success">+</button>
+          <div className="col-md-2">
+            <input type="number" placeholder="Stock" className="form-control" required
+              value={nuevo.cantidad} onChange={e => setNuevo({...nuevo, cantidad: e.target.value})} />
           </div>
-        </div>
-      </form>
+          <div className="col-md-3">
+            <button className="btn btn-success w-100">Guardar Producto</button>
+          </div>
+        </form>
+      </div>
 
-      {/* Tabla de productos */}
-      <table className="table table-striped">
-        <thead>
+      {/* Lista de Productos */}
+      <table className="table table-hover">
+        <thead className="table-dark">
           <tr>
-            <th>ID</th>
+            <th>Código</th>
             <th>Nombre</th>
             <th>Precio</th>
-            <th>Imagen</th>
+            <th>Stock</th>
             <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
           {productos.map(p => (
             <tr key={p.id}>
-              <td>{p.id}</td>
+              <td>{p.codigo}</td>
+              <td>{p.nombre}</td>
+              <td>${p.precio}</td>
+              <td>{p.cantidad}</td>
               <td>
-                <input
-                  className="form-control"
-                  value={p.nombre}
-                  onChange={(e) => editarProducto(p.id, 'nombre', e.target.value)}
-                />
-              </td>
-              <td>
-                <input
-                  className="form-control"
-                  type="number"
-                  value={p.precio}
-                  onChange={(e) => editarProducto(p.id, 'precio', e.target.value)}
-                />
-              </td>
-              <td>
-                <img src={p.img} alt={p.nombre} width="60" className="rounded" />
-              </td>
-              <td>
-                <button className="btn btn-danger btn-sm" onClick={() => eliminarProducto(p.id)}>
+                <button className="btn btn-danger btn-sm" onClick={() => handleEliminar(p.id)}>
                   Eliminar
                 </button>
               </td>
