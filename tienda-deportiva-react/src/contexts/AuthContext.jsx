@@ -18,19 +18,18 @@ export function AuthProvider({ children }) {
 
   const login = async ({ correo, pass }) => {
     try {
-      // 1. Verificar credenciales en el Backend (Puerto 8080)
+      // 1. Llamada REAL al backend para verificar credenciales
       const userData = await loginService(correo, pass);
       
-      // 2. Asignar ROL automáticamente según el correo
-      let rol = "Cliente"; // Por defecto
+      // 2. Lógica simplificada de ROLES
+      // Solo Admin y Cliente (Vendedor desactivado)
+      let rol = "Cliente"; 
 
       if (userData.email.includes("admin") || userData.email.includes("profesor")) {
         rol = "Administrador";
-      } else if (userData.email.includes("vendedor")) {
-        rol = "Vendedor";
-      }
-
-      // 3. Guardar datos del usuario con su rol
+      } 
+      
+      // 3. Crear usuario con el rol calculado
       const usuarioFront = {
         nombre: userData.name,
         correo: userData.email,
@@ -53,6 +52,7 @@ export function AuthProvider({ children }) {
 
   const register = async (userObj) => {
     try {
+      // Registro en backend
       await registerService(userObj);
       return { ok: true };
     } catch (error) {
