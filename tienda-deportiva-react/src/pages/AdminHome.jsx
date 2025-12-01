@@ -1,9 +1,15 @@
 import React, { useState, useEffect } from 'react'
-import { getProductos, createProducto, deleteProducto } from '../services/productService?js'
+import { getProductos, createProducto, deleteProducto } from '../services/ProductService'
 
 export default function AdminHome() {
   const [productos, setProductos] = useState([])
-  const [nuevo, setNuevo] = useState({ codigo: '', nombre: '', precio: '', cantidad: '', img: '' })
+  const [nuevo, setNuevo] = useState({ 
+    codigo: '', 
+    nombre: '', 
+    precio: '', 
+    cantidad: '', 
+    img: '' 
+  })
 
   useEffect(() => { cargarDatos() }, [])
 
@@ -17,13 +23,13 @@ export default function AdminHome() {
   const handleGuardar = async (e) => {
     e.preventDefault();
     try {
-      // Convertimos a los tipos que Java espera (Double, Integer)
       await createProducto({
         codigo: nuevo.codigo,
         nombre: nuevo.nombre,
         precio: parseFloat(nuevo.precio),
         cantidad: parseInt(nuevo.cantidad),
-        img: nuevo.img || "https://via.placeholder.com/150",
+        // Si no pones imagen, usa una por defecto
+        img: nuevo.img || "https://via.placeholder.com/150", 
         descripcion: "Producto agregado desde Admin"
       });
       
@@ -47,38 +53,53 @@ export default function AdminHome() {
 
   return (
     <div className="container">
-      <h2 className="my-4 text-center">Panel de Administración (Backend Conectado)</h2>
+      <h2 className="my-4 text-center">Panel de Administración</h2>
 
       {/* Formulario de Creación */}
       <div className="card p-4 mb-4 shadow-sm">
         <h5 className="mb-3">Agregar Nuevo Producto</h5>
-        <form onSubmit={handleGuardar} className="row g-3">
-          <div className="col-md-2">
-            <input type="text" placeholder="Código (ej. P-001)" className="form-control" required
-              value={nuevo.codigo} onChange={e => setNuevo({...nuevo, codigo: e.target.value})} />
-          </div>
-          <div className="col-md-3">
-            <input type="text" placeholder="Nombre" className="form-control" required
-              value={nuevo.nombre} onChange={e => setNuevo({...nuevo, nombre: e.target.value})} />
-          </div>
-          <div className="col-md-2">
-            <input type="number" placeholder="Precio" className="form-control" required step="0.01"
-              value={nuevo.precio} onChange={e => setNuevo({...nuevo, precio: e.target.value})} />
-          </div>
-          <div className="col-md-2">
-            <input type="number" placeholder="Stock" className="form-control" required
-              value={nuevo.cantidad} onChange={e => setNuevo({...nuevo, cantidad: e.target.value})} />
-          </div>
-          <div className="col-md-3">
-            <button className="btn btn-success w-100">Guardar Producto</button>
+        <form onSubmit={handleGuardar}>
+          <div className="row g-3">
+            {/* Fila 1: Datos básicos */}
+            <div className="col-md-3">
+              <label className="form-label">Código</label>
+              <input type="text" className="form-control" placeholder="Ej. P-001" required
+                value={nuevo.codigo} onChange={e => setNuevo({...nuevo, codigo: e.target.value})} />
+            </div>
+            <div className="col-md-5">
+              <label className="form-label">Nombre</label>
+              <input type="text" className="form-control" placeholder="Nombre del producto" required
+                value={nuevo.nombre} onChange={e => setNuevo({...nuevo, nombre: e.target.value})} />
+            </div>
+            <div className="col-md-2">
+              <label className="form-label">Precio</label>
+              <input type="number" className="form-control" placeholder="$" required step="0.01"
+                value={nuevo.precio} onChange={e => setNuevo({...nuevo, precio: e.target.value})} />
+            </div>
+            <div className="col-md-2">
+              <label className="form-label">Stock</label>
+              <input type="number" className="form-control" placeholder="Cant." required
+                value={nuevo.cantidad} onChange={e => setNuevo({...nuevo, cantidad: e.target.value})} />
+            </div>
+
+            {/* Fila 2: Imagen y Botón */}
+            <div className="col-md-9">
+              <label className="form-label">URL de Imagen</label>
+              <input type="text" className="form-control" placeholder="https://ejemplo.com/foto.jpg"
+                value={nuevo.img} onChange={e => setNuevo({...nuevo, img: e.target.value})} />
+            </div>
+            <div className="col-md-3 d-flex align-items-end">
+              <button className="btn btn-success w-100">Guardar Producto</button>
+            </div>
           </div>
         </form>
       </div>
 
       {/* Lista de Productos */}
-      <table className="table table-hover">
+      <table className="table table-hover align-middle">
         <thead className="table-dark">
           <tr>
+            <th>Imagen</th>
             <th>Código</th>
             <th>Nombre</th>
             <th>Precio</th>
@@ -89,6 +110,15 @@ export default function AdminHome() {
         <tbody>
           {productos.map(p => (
             <tr key={p.id}>
+              <td>
+                <img 
+                  src={p.img || "https://via.placeholder.com/50"} 
+                  alt="mini" 
+                  width="50" 
+                  height="50" 
+                  style={{objectFit: "contain", borderRadius: "5px", border: "1px solid #ddd"}} 
+                />
+              </td>
               <td>{p.codigo}</td>
               <td>{p.nombre}</td>
               <td>${p.precio}</td>
