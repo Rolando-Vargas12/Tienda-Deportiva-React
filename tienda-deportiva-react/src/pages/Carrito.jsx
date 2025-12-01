@@ -10,85 +10,79 @@ export default function Carrito() {
   const navigate = useNavigate();
 
   const handlePagar = async () => {
-    if (cart.length === 0) return alert("Tu carrito está vacío.");
-    
+    if (cart.length === 0) return alert("El carrito está vacío");
+
     if (!user) {
-      alert("Debes iniciar sesión para finalizar la compra.");
+      alert("Inicia sesión para pagar");
       navigate("/login");
       return;
     }
 
-    const confirmar = window.confirm(`¿Confirmar pago de $${total()}?`);
-    if (!confirmar) return;
+    if (!window.confirm(`¿Confirmar pago de $${total()}?`)) return;
 
     try {
-      // Datos para el Microservicio de Ventas (8082)
+      // ⚠️ CORRECCIÓN CLAVE: Asegurar que siempre vaya un nombre
+      const clienteNombre = user.nombre || user.correo || "Cliente Anónimo";
+
       const ventaData = {
-        cliente: user.nombre, 
-        total: total()
+        cliente: clienteNombre, 
+        total: parseFloat(total()) // Aseguramos que sea número
       };
+
+      console.log("Enviando venta:", ventaData); // Para depurar en consola F12
 
       const respuesta = await createVenta(ventaData);
       
-      alert(`✅ ¡Pago Exitoso!\nID de transacción: ${respuesta.id}\nFecha: ${respuesta.fecha}`);
+      alert(`✅ ¡Pago Exitoso!\nID Transacción: ${respuesta.id}`);
       clearCart();
       navigate("/pagos", { state: { desdeCarrito: true } });
 
     } catch (error) {
-      alert("❌ Error en el pago: " + error.message);
+      console.error("Error detallado:", error);
+      alert("❌ Error al pagar: " + error.message);
     }
   };
 
   if (cart.length === 0)
     return (
       <div className="container my-5 text-center">
-        <h3>🛒 Tu carrito está vacío</h3>
+        <h3>Tu carrito está vacío 🛒</h3>
         <button className="btn btn-primary mt-3" onClick={() => navigate("/productos")}>
-          Ir a comprar
+          Ver Productos
         </button>
       </div>
     );
 
   return (
     <div className="container my-5">
-      <h2 className="mb-4">🛒 Carrito de Compras</h2>
-      <div className="table-responsive">
-        <table className="table align-middle">
-          <thead className="table-dark">
-            <tr>
-              <th>Producto</th>
-              <th>Precio</th>
-              <th>Acción</th>
+      <h2>🛒 Tu Carrito</h2>
+      <table className="table mt-4">
+        <thead className="table-dark">
+          <tr>
+            <th>Producto</th>
+            <th>Precio</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          {cart.map((p, index) => (
+            <tr key={index}>
+              <td>{p.nombre}</td>
+              <td>${p.precio}</td>
+              <td>
+                <button className="btn btn-danger btn-sm" onClick={() => removeFromCart(index)}>
+                  X
+                </button>
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {cart.map((p, index) => (
-              <tr key={index}>
-                <td>{p.nombre}</td>
-                <td>${p.precio}</td>
-                <td>
-                  <button className="btn btn-danger btn-sm" onClick={() => removeFromCart(index)}>
-                    Eliminar
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="card p-3 mt-3 bg-light">
-        <div className="d-flex justify-content-between align-items-center">
-          <h3 className="mb-0">Total: ${total()}</h3>
-          <div>
-            <button className="btn btn-outline-secondary me-2" onClick={clearCart}>
-              Vaciar
-            </button>
-            <button className="btn btn-success btn-lg" onClick={handlePagar}>
-              Pagar Ahora 💳
-            </button>
-          </div>
-        </div>
+          ))}
+        </tbody>
+      </table>
+      <div className="d-flex justify-content-between align-items-center mt-4 p-3 bg-light rounded">
+        <h3>Total: ${total()}</h3>
+        <button className="btn btn-success btn-lg" onClick={handlePagar}>
+          Pagar Ahora
+        </button>
       </div>
     </div>
   );

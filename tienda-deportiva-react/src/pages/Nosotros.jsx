@@ -27,37 +27,22 @@ export default function Nosotros() {
             </p>
 
             <h3>Equipo</h3>
-            <div className="row justify-content-center">
-              <div className="col-md-4 text-center">
+            {/* Fila centrada para el equipo */}
+            <div className="row justify-content-center mt-4">
+              <div className="col-md-6 text-center">
                 <img
                   src="https://img.freepik.com/vector-premium/icono-perfil-avatar-predeterminado-imagen-usuario-redes-sociales-icono-avatar-gris-silueta-perfil-blanco-ilustracion-vectorial_561158-3467.jpg?w=360"
-                  className="rounded-circle mb-2"
-                  width="100"
+                  className="rounded-circle mb-3 shadow" 
+                  width="150" 
                   alt="Rolando Vargas"
                 />
-                <h5>Rolando Vargas</h5>
-                <p>Fundador y Gerente General</p>
-              </div>
-
-              <div className="col-md-4 text-center">
-                <img
-                  src="https://img.freepik.com/vector-premium/icono-perfil-avatar-predeterminado-imagen-usuario-redes-sociales-icono-avatar-gris-silueta-perfil-blanco-ilustracion-vectorial_561158-3467.jpg?w=360"
-                  className="rounded-circle mb-2"
-                  width="100"
-                  alt="Isaac Sepúlveda"
-                />
-                <h5>Isaac Sepúlveda</h5>
-                <p>Co-Fundador y Director Operativo</p>
+                <h4>Rolando Vargas</h4>
+                <p className="text-muted">Fundador y Gerente General</p>
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      {/* Footer */}
-      <footer className="bg-dark text-white text-center py-3 mt-auto">
-        &copy; 2025 Tienda Deportiva - Todos los derechos reservados
-      </footer>
     </div>
   );
 }
