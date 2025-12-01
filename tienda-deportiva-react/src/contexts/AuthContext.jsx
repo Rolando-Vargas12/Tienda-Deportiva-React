@@ -7,7 +7,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    // Al iniciar, verificamos si hay sesión guardada en el navegador
+    // Al iniciar, verificamos si hay sesión guardada
     try {
       const raw = localStorage.getItem("usuarioLogeado");
       if (raw) setUser(JSON.parse(raw));
@@ -18,11 +18,11 @@ export function AuthProvider({ children }) {
 
   const login = async ({ correo, pass }) => {
     try {
-      // 1. Llamada REAL al backend para verificar credenciales
+      // 1. Verificar credenciales en el Backend (Puerto 8080)
       const userData = await loginService(correo, pass);
       
-      // 2. Lógica para asignar ROL automáticamente según el correo
-      let rol = "Cliente"; // Rol por defecto
+      // 2. Asignar ROL automáticamente según el correo
+      let rol = "Cliente"; // Por defecto
 
       if (userData.email.includes("admin") || userData.email.includes("profesor")) {
         rol = "Administrador";
@@ -30,15 +30,14 @@ export function AuthProvider({ children }) {
         rol = "Vendedor";
       }
 
-      // 3. Crear el objeto de usuario para el Frontend
+      // 3. Guardar datos del usuario con su rol
       const usuarioFront = {
         nombre: userData.name,
         correo: userData.email,
-        tipo: rol, // Aquí va el rol calculado (Admin, Vendedor o Cliente)
+        tipo: rol, 
         token: userData.id
       };
 
-      // 4. Guardar sesión
       localStorage.setItem("usuarioLogeado", JSON.stringify(usuarioFront));
       setUser(usuarioFront);
       return { ok: true };
@@ -54,7 +53,6 @@ export function AuthProvider({ children }) {
 
   const register = async (userObj) => {
     try {
-      // Llamada REAL al backend para crear el usuario en base de datos
       await registerService(userObj);
       return { ok: true };
     } catch (error) {
