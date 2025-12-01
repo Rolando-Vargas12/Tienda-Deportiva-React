@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { getProductos, createProducto, deleteProducto } from '../services/ProductService'
+import { getProductos, createProducto, deleteProducto } from '../services/productService?js'
 
 export default function AdminHome() {
   const [productos, setProductos] = useState([])
