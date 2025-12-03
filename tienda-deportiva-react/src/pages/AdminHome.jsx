@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { getProductos, createProducto, deleteProducto } from '../services/ProductService'
-
+import { getImagenProducto } from '../utils/imageMapper'
 export default function AdminHome() {
   const [productos, setProductos] = useState([])
   const [nuevo, setNuevo] = useState({ 
@@ -28,8 +28,8 @@ export default function AdminHome() {
         nombre: nuevo.nombre,
         precio: parseFloat(nuevo.precio),
         cantidad: parseInt(nuevo.cantidad),
-        // Si no pones imagen, usa una por defecto
-        img: nuevo.img || "https://via.placeholder.com/150", 
+
+        img: nuevo.img || "", 
         descripcion: "Producto agregado desde Admin"
       });
       
@@ -60,7 +60,6 @@ export default function AdminHome() {
         <h5 className="mb-3">Agregar Nuevo Producto</h5>
         <form onSubmit={handleGuardar}>
           <div className="row g-3">
-            {/* Fila 1: Datos básicos */}
             <div className="col-md-3">
               <label className="form-label">Código</label>
               <input type="text" className="form-control" placeholder="Ej. P-001" required
@@ -82,10 +81,10 @@ export default function AdminHome() {
                 value={nuevo.cantidad} onChange={e => setNuevo({...nuevo, cantidad: e.target.value})} />
             </div>
 
-            {/* Fila 2: Imagen y Botón */}
             <div className="col-md-9">
               <label className="form-label">URL de Imagen</label>
-              <input type="text" className="form-control" placeholder="https://ejemplo.com/foto.jpg"
+              {/* Instrucción clara para el admin */}
+              <input type="text" className="form-control" placeholder="Pega una URL (http...) o déjalo vacío"
                 value={nuevo.img} onChange={e => setNuevo({...nuevo, img: e.target.value})} />
             </div>
             <div className="col-md-3 d-flex align-items-end">
@@ -111,12 +110,13 @@ export default function AdminHome() {
           {productos.map(p => (
             <tr key={p.id}>
               <td>
+                {/* <--- 2. USAMOS EL MAPPEADOR AQUÍ TAMBIÉN */}
                 <img 
-                  src={p.img || "https://via.placeholder.com/50"} 
+                  src={getImagenProducto(p.img)} 
                   alt="mini" 
                   width="50" 
                   height="50" 
-                  style={{objectFit: "contain", borderRadius: "5px", border: "1px solid #ddd"}} 
+                  style={{objectFit: "contain", borderRadius: "5px", border: "1px solid #ddd", backgroundColor: "#fff"}} 
                 />
               </td>
               <td>{p.codigo}</td>

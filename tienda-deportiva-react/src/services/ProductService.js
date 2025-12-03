@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8081/api/api/productos";
+const API_URL = "/api/productos"; 
 
 export async function getProductos() {
   const response = await fetch(API_URL);
@@ -27,4 +27,11 @@ export async function deleteProducto(id) {
   });
   if (!response.ok) throw new Error("Error al eliminar producto");
   return await response.json();
+}
+
+export async function getProductoById(id) {
+  const response = await fetch(`${API_URL}/${id}`);
+  if (!response.ok) throw new Error("Producto no encontrado");
+  const json = await response.json();
+  return json.data; 
 }

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useCart } from '../contexts/CartContext'
-import { getProductos } from '../services/productService?js'
+import { getProductos } from '../services/ProductService'
+import { getImagenProducto } from '../utils/imageMapper' 
 
 export default function Productos() {
   const { addToCart } = useCart()
@@ -22,14 +23,6 @@ export default function Productos() {
     }
   }
 
-  // Función auxiliar para decidir qué imagen mostrar
-  const getImagen = (img) => {
-    // Si no hay imagen, o es string vacío, usa el balón por defecto
-    if (!img) return "/img/producto1.jpg";
-    // Si viene una URL completa o una ruta local, úsala tal cual
-    return img; 
-  }
-
   if(loading) return <div className="container mt-5 text-center"><h3>Cargando...</h3></div>
 
   return (
@@ -39,12 +32,11 @@ export default function Productos() {
         {productos.map(p => (
           <div className="col-md-4 mb-4" key={p.id}>
             <div className="card h-100 shadow-sm">
+              {/* Usamos la función importada pasándole el código de la BD (ej: 'prod_raqueta') */}
               <img 
-                src={getImagen(p.img)} 
+                src={getImagenProducto(p.img)} 
                 className="card-img-top" 
                 alt={p.nombre}
-                // Si la imagen falla (ej. link roto), pone el balón por seguridad
-                onError={(e) => { e.target.onerror = null; e.target.src = "/img/producto1.jpg"; }} 
                 style={{height: "250px", objectFit: "contain", padding: "15px"}} 
               />
               <div className="card-body d-flex flex-column">

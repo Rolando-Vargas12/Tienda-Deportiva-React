@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8082/api/ventas";
+const API_URL = "/api/ventas";
 
 export async function createVenta(ventaData) {
   const response = await fetch(API_URL, {
